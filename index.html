@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Узагальнення та систематизація знань — Фізика 9 клас</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --blue: #1e3a8a;
+      --blue-dark: #0f172a;
+      --emerald: #059669;
+      --emerald-bg: #d1fae5;
+      --purple: #7c3aed;
+      --purple-bg: #ede9fe;
+      --amber: #d97706;
+      --amber-light: #f59e0b;
+      --amber-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 14px;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-top: 126px;
+      padding-bottom: 48px;
+    }
+
+    /* Захист від виділення та копіювання */
+    .protected-zone {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    /* Верхня фіксована панель */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--blue-dark), var(--blue), #3b1d7a);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.28);
+    }
+
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 10px 16px;
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .brand-icon {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--amber-light);
+      color: var(--blue-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.14);
+    }
+    .pill.timer-ok { background: var(--emerald); border-color: #6ee7b7; }
+    .pill.timer-warn { background: var(--amber-light); color: var(--blue-dark); border-color: #fde68a; }
+    .pill.timer-danger { background: var(--danger); border-color: #fca5a5; animation: pulse 1s infinite; }
+    .pill.v-warn { background: var(--amber-light); color: var(--blue-dark); border-color: #fde68a; }
+    .pill.v-danger { background: var(--danger); color: #fff; border-color: #fca5a5; }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .btn-top {
+      background: #fff;
+      color: var(--blue);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-top:hover { background: var(--purple-bg); color: var(--purple); }
+
+    /* Прогрес-бар етапів */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 9px;
+    }
+    @media (max-width: 820px) {
+      .steps-bar { display: flex; overflow-x: auto; padding-bottom: 2px; }
+      .step-btn { flex: 1 0 auto; min-width: 118px; }
+    }
+
+    .step-btn {
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.62);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: not-allowed;
+      text-align: center;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .step-btn.unlocked { cursor: pointer; color: #fff; background: rgba(255,255,255,0.2); }
+    .step-btn.active { background: var(--amber-light); color: var(--blue-dark); border-color: #fde68a; }
+    .step-btn.done:not(.active) { background: var(--emerald); color: #fff; border-color: #6ee7b7; }
+
+    /* Основний контейнер */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .stage {
+      display: none;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+      animation: fadeIn 0.25s ease;
+    }
+    .stage.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-header {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .stage-header h2 { margin: 0; color: var(--blue); font-size: 1.42rem; }
+
+    .time-pill {
+      background: var(--amber-bg);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* Сітки та картки */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card.blue { border-left: 5px solid var(--blue); background: #eff6ff; }
+    .card.emerald { border-left: 5px solid var(--emerald); background: #ecfdf5; }
+    .card.purple { border-left: 5px solid var(--purple); background: var(--purple-bg); }
+    .card.amber { border-left: 5px solid var(--amber); background: #fffbeb; }
+    .card h3 { margin: 0 0 8px; color: var(--blue); font-size: 1.03rem; }
+
+    .formula-badge {
+      display: inline-block;
+      background: var(--blue-dark);
+      color: #fde047;
+      font-family: "Courier New", monospace;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      margin: 3px 0;
+    }
+
+    /* Кнопки */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover:not(:disabled) { background: #047857; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-purple:hover:not(:disabled) { background: #6d28d9; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-amber:hover:not(:disabled) { background: #b45309; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--blue); border: 2px solid var(--blue); }
+    .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 8px; }
+
+    .stage-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Форми та фідбек */
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .option-label:hover { border-color: var(--purple); background: #f5f3ff; }
+    .option-label input { margin-top: 3px; transform: scale(1.12); accent-color: var(--purple); }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      font-size: 0.94rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--purple); cursor: pointer; }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback.ok { display: block; background: var(--emerald-bg); color: #065f46; border: 1px solid #6ee7b7; }
+    .feedback.err { display: block; background: var(--danger-bg); color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* Шпаргалка */
+    .drawer {
+      display: none;
+      margin-top: 12px;
+      background: var(--blue-dark);
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .drawer.open { display: block; }
+    .drawer table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.89rem; }
+    .drawer th, .drawer td { border: 1px solid rgba(255,255,255,0.22); padding: 7px 10px; text-align: left; }
+    .drawer th { background: rgba(124, 58, 237, 0.35); color: #fde047; }
+
+    /* Вкладки симулятора */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--blue);
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .canvas-wrap {
+      width: 100%;
+      background: #0b1026;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #334155;
+      margin-bottom: 14px;
+    }
+    canvas { display: block; width: 100%; height: 260px; }
+
+    .readout-box {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .readout-box .lbl { font-size: 0.78rem; color: var(--muted); font-weight: 600; display: block; }
+    .readout-box .val { font-size: 1.18rem; font-weight: 800; color: var(--blue-dark); font-family: "Courier New", monospace; }
+
+    .eq-banner {
+      background: var(--blue-dark);
+      color: #fde047;
+      font-family: "Courier New", monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 12px 16px;
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    /* Вправи */
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 640px) {
+      .match-row { grid-template-columns: 1fr; }
+    }
+
+    .tf-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tf-btn.selected { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+    /* Тест */
+    .quiz-timer-banner {
+      background: var(--purple-bg);
+      border: 2px solid var(--purple);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .quiz-question {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .quiz-question h4 { margin: 0 0 10px; color: var(--blue); }
+
+    .review-item {
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border-left: 5px solid var(--border);
+      background: #f8fafc;
+    }
+    .review-item.ok { border-left-color: var(--emerald); background: #ecfdf5; }
+    .review-item.err { border-left-color: var(--danger); background: #fef2f2; }
+
+    /* Шкала впевненості */
+    .conf-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .conf-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .conf-btn.selected { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+
+    /* Модальне вікно */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      max-width: 450px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      border-top: 6px solid var(--danger);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--blue-dark);
+      color: #fde047;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s;
+      z-index: 3000;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      body { padding-top: 168px; }
+      .stage { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Верхня фіксована панель -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-icon">⚛</span>
+          <span>Узагальнення та систематизація знань — Фізика 9 клас</span>
+        </div>
+        <div class="topbar-controls">
+          <div class="pill timer-ok" id="mainTimerPill">⏱ <span id="mainTimerText">45:00</span></div>
+          <button class="btn-top" id="mainTimerBtn" onclick="toggleMainTimer()">Старт</button>
+          <div class="pill" id="violationPill">🛡 Порушень: <span id="violationCount">0</span>/3</div>
+        </div>
+      </div>
+
+      <nav class="steps-bar" aria-label="Етапи уроку">
+        <button class="step-btn unlocked active" data-step="1" onclick="goToStage(1)">1. Розминка</button>
+        <button class="step-btn" data-step="2" onclick="goToStage(2)">2. Конспект</button>
+        <button class="step-btn" data-step="3" onclick="goToStage(3)">3. Симулятор</button>
+        <button class="step-btn" data-step="4" onclick="goToStage(4)">4. Вправи</button>
+        <button class="step-btn" data-step="5" onclick="goToStage(5)">5. Тест</button>
+        <button class="step-btn" data-step="6" onclick="goToStage(6)">6. Підсумки</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ЕТАП 1: Вступ та бліц-розминка (3 хв) -->
+    <section class="stage active" id="stage-1">
+      <div class="stage-header">
+        <h2>Етап 1. Вступ та бліц-розминка</h2>
+        <span class="time-pill">Орієнтовно 3 хв</span>
+      </div>
+
+      <div class="card blue" style="margin-bottom: 18px;">
+        <h3>Підготовка до контрольної роботи!</h3>
+        <p style="margin: 6px 0 0;">
+          <strong>Розділ:</strong> «Фізика атома та атомного ядра. Фізичні основи атомної енергетики» (підручник В. Г. Бар’яхтара, Ф. Я. Божинової, С. О. Довгого, 9 клас).
+          <br/><strong>Мета:</strong> систематизувати всі формули, закони та поняття розділу й перевірити готовність до тематичного оцінювання.
+        </p>
+      </div>
+
+      <h3 style="color: var(--blue); margin-bottom: 10px;">⚡ 3 швидкі бліц-питання</h3>
+      <div class="grid-3 protected-zone">
+        <div class="card">
+          <p style="margin-top:0;"><strong>1.</strong> Які частинки утворюють атомне ядро?</p>
+          <select id="b1">
+            <option value="">— Оберіть —</option>
+            <option value="pn">Протони і нейтрони</option>
+            <option value="pe">Протони і електрони</option>
+            <option value="ne">Нейтрони і електрони</option>
+          </select>
+          <div class="feedback" id="b1-fb"></div>
+        </div>
+
+        <div class="card">
+          <p style="margin-top:0;"><strong>2.</strong> Яка одиниця активності радіоактивного джерела в СІ?</p>
+          <select id="b2">
+            <option value="">— Оберіть —</option>
+            <option value="bq">Бекерель (Бк)</option>
+            <option value="gy">Грей (Гр)</option>
+            <option value="sv">Зіверт (Зв)</option>
+          </select>
+          <div class="feedback" id="b2-fb"></div>
+        </div>
+
+        <div class="card">
+          <p style="margin-top:0;"><strong>3.</strong> Яке випромінювання має найбільшу проникаючу здатність?</p>
+          <select id="b3">
+            <option value="">— Оберіть —</option>
+            <option value="alpha">α-випромінювання</option>
+            <option value="beta">β-випромінювання</option>
+            <option value="gamma">γ-випромінювання</option>
+          </select>
+          <div class="feedback" id="b3-fb"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-emerald" onclick="checkBlitz()">Перевірити бліц</button>
+        <button class="btn btn-primary" id="toStage2Btn" onclick="completeAndGo(2)" disabled>Перейти до конспекту →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 2: Систематизований опорний конспект-карта (8 хв) -->
+    <section class="stage" id="stage-2">
+      <div class="stage-header">
+        <h2>Етап 2. Систематизований опорний конспект-карта</h2>
+        <span class="time-pill">Орієнтовно 8 хв</span>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 18px;">
+        <div class="card blue">
+          <h3>1. Будова атома та ядра</h3>
+          <div class="formula-badge">A = Z + N</div>
+          <p style="margin:6px 0 0; font-size:0.9rem;">
+            <strong>Z</strong> — протони (зарядове число), <strong>N</strong> — нейтрони, <strong>A</strong> — нуклонне (масове) число. <strong>Ізотопи</strong>: однакове Z, різне N. Ядро утримують <em>ядерні сили</em>.
+          </p>
+        </div>
+
+        <div class="card purple">
+          <h3>2. Радіоактивність та розпади</h3>
+          <div class="formula-badge">A = N / t (Бк)</div>
+          <p style="margin:6px 0 0; font-size:0.9rem;">
+            <strong>α-розпад:</strong> A − 4, Z − 2.<br/>
+            <strong>β-розпад:</strong> A без змін, Z + 1.<br/>
+            <strong>γ:</strong> електромагнітне випромінювання.<br/>
+            <strong>T</strong> — період піврозпаду.
+          </p>
+        </div>
+
+        <div class="card emerald">
+          <h3>3. Дозиметрія та захист</h3>
+          <div class="formula-badge">D = W / m (Гр)</div><br/>
+          <div class="formula-badge">H = K · D (Зв)</div>
+          <p style="margin:6px 0 0; font-size:0.9rem;">
+            <strong>1 Гр = 1 Дж/кг</strong>. Коефіцієнт якості: <strong>K_α = 20</strong>, <strong>K_β = K_γ = 1</strong>. Завжди діє природний радіоактивний фон.
+          </p>
+        </div>
+
+        <div class="card amber">
+          <h3>4. Ядерна енергетика</h3>
+          <div class="formula-badge">²₁H+³₁H → ⁴₂He+¹₀n+17,6 МеВ</div>
+          <p style="margin:6px 0 0; font-size:0.9rem;">
+            Поділ ²³⁵U, коефіцієнт <strong>k</strong> (&lt;1, =1, &gt;1), критична маса, реактор <strong>ВВЕР</strong>, ядерний паливний цикл, термоядерний синтез.
+          </p>
+        </div>
+      </div>
+
+      <!-- SVG інтелект-карта -->
+      <div class="card" style="text-align:center; margin-bottom:16px;">
+        <h4 style="margin:0 0 8px; color:var(--blue);">Інтелект-карта розділу «Фізика атома та атомного ядра»</h4>
+        <svg viewBox="0 0 760 190" width="100%" height="190" aria-label="Інтелект-карта розділу">
+          <!-- Лінії зв'язків -->
+          <g stroke="#64748b" stroke-width="2.5">
+            <line x1="380" y1="95" x2="120" y2="42"/>
+            <line x1="380" y1="95" x2="120" y2="148"/>
+            <line x1="380" y1="95" x2="640" y2="42"/>
+            <line x1="380" y1="95" x2="640" y2="148"/>
+          </g>
+
+          <!-- Центр -->
+          <rect x="275" y="64" width="210" height="62" rx="14" fill="#0f172a"/>
+          <text x="380" y="90" font-size="13" font-weight="800" fill="#fde047" text-anchor="middle">Фізика атома та ядра</text>
+          <text x="380" y="109" font-size="11" font-weight="600" fill="#cbd5e1" text-anchor="middle">9 клас • Бар’яхтар</text>
+
+          <!-- 4 блоки -->
+          <rect x="20" y="18" width="200" height="48" rx="10" fill="#1e3a8a"/>
+          <text x="120" y="47" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">1. Будова ядра (A = Z + N)</text>
+
+          <rect x="20" y="124" width="200" height="48" rx="10" fill="#7c3aed"/>
+          <text x="120" y="153" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">2. Розпади α, β, γ (Бк, T)</text>
+
+          <rect x="540" y="18" width="200" height="48" rx="10" fill="#059669"/>
+          <text x="640" y="47" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">3. Дозиметрія (Гр, Зв)</text>
+
+          <rect x="540" y="124" width="200" height="48" rx="10" fill="#d97706"/>
+          <text x="640" y="153" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">4. Поділ, АЕС і синтез</text>
+        </svg>
+      </div>
+
+      <button class="btn btn-amber" onclick="document.getElementById('constDrawer').classList.toggle('open')">
+        📌 Показати шпаргалку: усі константи, префікси СІ та коефіцієнти якості
+      </button>
+      <div class="drawer" id="constDrawer">
+        <strong style="color:#fde047;">Шпаргалка перед контрольною роботою:</strong>
+        <table>
+          <thead>
+            <tr><th>Категорія</th><th>Позначення / Величина</th><th>Значення</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Префікси СІ</td><td>м (мілі) / мк (мікро) / к (кіло) / М (мега)</td><td>10⁻³ / 10⁻⁶ / 10³ / 10⁶</td></tr>
+            <tr><td>Константи</td><td>Швидкість світла <em>c</em></td><td>3 · 10⁸ м/с</td></tr>
+            <tr><td>Енергія</td><td>1 а.о.м. дефекту мас</td><td>≈ 931,5 МеВ</td></tr>
+            <tr><td>Коефіцієнти якості</td><td>K_α / K_β / K_γ</td><td>K_α = 20 ; K_β = 1 ; K_γ = 1</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-outline" onclick="goToStage(1)">← Назад</button>
+        <button class="btn btn-primary" onclick="completeAndGo(3)">Перейти до симулятора →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 3: Інтерактивний тренажер-симулятор «Ядерний полігон» (10 хв) -->
+    <section class="stage" id="stage-3">
+      <div class="stage-header">
+        <h2>Етап 3. Інтерактивний тренажер-симулятор «Ядерний полігон»</h2>
+        <span class="time-pill">Орієнтовно 10 хв</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="sim-reactions" onclick="switchSimTab('sim-reactions')">1. Калькулятор розпаду та ядерних реакцій</button>
+        <button class="tab-btn" data-tab="sim-safety" onclick="switchSimTab('sim-safety')">2. Диспетчер безпеки та енергії (Доза + Реактор)</button>
+      </div>
+
+      <!-- Вкладка 1: Калькулятор реакцій (Canvas) -->
+      <div class="tab-panel active" id="sim-reactions">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px;">
+          <select id="rxSelect" style="max-width:340px;" onchange="selectReaction()">
+            <option value="alpha">α-розпад (²²⁶₈₈Ra → ²²²₈₆Rn + ⁴₂He)</option>
+            <option value="beta">β-розпад (¹³¹₅₃I → ¹³¹₅₄Xe + ⁰₋₁e)</option>
+            <option value="fission">Поділ U-235 (²³⁵₉₂U + ¹₀n → ¹⁴⁴₅₆Ba + ⁸⁹₃₆Kr + 3¹₀n)</option>
+            <option value="fusion">Термоядерний синтез (²₁H + ³₁H → ⁴₂He + ¹₀n)</option>
+          </select>
+          <button class="btn btn-purple" onclick="launchReaction()">▶ Запустити реакцію</button>
+        </div>
+
+        <div class="eq-banner" id="rxBanner">²²⁶₈₈Ra → ²²²₈₆Rn + ⁴₂He</div>
+
+        <div class="canvas-wrap">
+          <canvas id="rxCanvas"></canvas>
+        </div>
+
+        <div class="grid-2">
+          <div class="readout-box" style="border-color:var(--emerald);">
+            <span class="lbl">⚖️ Ваги збереження масових чисел (A)</span>
+            <span class="val" id="balAText" style="color:var(--emerald);">∑A(до) = 226 = ∑A(після) = 226</span>
+          </div>
+          <div class="readout-box" style="border-color:var(--emerald);">
+            <span class="lbl">⚖️ Ваги збереження зарядових чисел (Z)</span>
+            <span class="val" id="balZText" style="color:var(--emerald);">∑Z(до) = 88 = ∑Z(після) = 88</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладка 2: Диспетчер безпеки та енергії -->
+      <div class="tab-panel" id="sim-safety">
+        <div class="grid-2">
+          <!-- Блок А: Екранування -->
+          <div class="card emerald">
+            <h3>Блок А. Екранування та дозиметр</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+              <div>
+                <label style="font-size:0.85rem; font-weight:700;">Тип випромінювання:</label>
+                <select id="radType" onchange="updateShieldSim()">
+                  <option value="alpha">α (альфа)</option>
+                  <option value="beta">β (бета)</option>
+                  <option value="gamma">γ (гамма)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.85rem; font-weight:700;">Екран:</label>
+                <select id="shieldType" onchange="updateShieldSim()">
+                  <option value="none">Немає</option>
+                  <option value="paper">Папір</option>
+                  <option value="alu">Алюміній</option>
+                  <option value="lead">Свинець</option>
+                </select>
+              </div>
+            </div>
+            <div class="readout-box">
+              <span class="lbl">Показ дозиметра</span>
+              <span class="val" id="dosimeterOut" style="color:var(--danger);">120.0 мкЗв/год</span>
+              <div id="shieldStatus" style="font-size:0.86rem; font-weight:700; margin-top:4px; color:var(--danger);">Промені проходять без перешкод!</div>
+            </div>
+          </div>
+
+          <!-- Блок Б: Реактор -->
+          <div class="card amber">
+            <h3>Блок Б. Керування стрижнями реактора</h3>
+            <label style="display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem;">
+              <span>Положення стрижнів:</span>
+              <span id="rodPctLabel">50% (баланс)</span>
+            </label>
+            <input type="range" id="rodSlider" min="0" max="100" value="50" oninput="updateReactorSim()" style="margin:8px 0;" />
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); margin-bottom:12px;">
+              <span>0% (опущені)</span>
+              <span>50% (k = 1,00)</span>
+              <span>100% (підняті)</span>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div class="readout-box">
+                <span class="lbl">Коефіцієнт k</span>
+                <span class="val" id="kValOut" style="color:var(--emerald);">1.00</span>
+              </div>
+              <div class="readout-box">
+                <span class="lbl">Потужність</span>
+                <span class="val" id="pwrOut">1000 МВт</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-outline" onclick="goToStage(2)">← Назад</button>
+        <button class="btn btn-primary" onclick="completeAndGo(4)">Перейти до тренувальних вправ →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 4: Комплексні тренувальні вправи (8 хв) -->
+    <section class="stage protected-zone" id="stage-4">
+      <div class="stage-header">
+        <h2>Етап 4. Комплексні тренувальні вправи</h2>
+        <span class="time-pill">Орієнтовно 8 хв</span>
+      </div>
+
+      <!-- Вправа 1: Відповідність (6 пунктів) -->
+      <div class="card" style="margin-bottom: 18px;">
+        <h3>Вправа 1. Встановіть відповідність (6 термінів)</h3>
+        <div class="match-row">
+          <strong>1. Грей (Гр)</strong>
+          <select id="m1">
+            <option value="">— Оберіть —</option>
+            <option value="gy">Одиниця поглиненої дози (1 Дж/кг)</option>
+            <option value="sv">Одиниця еквівалентної дози (H = K·D)</option>
+            <option value="bq">Одиниця активності джерела (1 розпад/с)</option>
+            <option value="tokamak">Установка магнітного утримання гарячої плазми</option>
+            <option value="mod">Речовина для зменшення швидкості нейтронів</option>
+            <option value="iso">Ядра з однаковим Z і різним N</option>
+          </select>
+        </div>
+        <div class="match-row">
+          <strong>2. Зіверт (Зв)</strong>
+          <select id="m2">
+            <option value="">— Оберіть —</option>
+            <option value="gy">Одиниця поглиненої дози (1 Дж/кг)</option>
+            <option value="sv">Одиниця еквівалентної дози (H = K·D)</option>
+            <option value="bq">Одиниця активності джерела (1 розпад/с)</option>
+            <option value="tokamak">Установка магнітного утримання гарячої плазми</option>
+            <option value="mod">Речовина для зменшення швидкості нейтронів</option>
+            <option value="iso">Ядра з однаковим Z і різним N</option>
+          </select>
+        </div>
+        <div class="match-row">
+          <strong>3. Бекерель (Бк)</strong>
+          <select id="m3">
+            <option value="">— Оберіть —</option>
+            <option value="gy">Одиниця поглиненої дози (1 Дж/кг)</option>
+            <option value="sv">Одиниця еквівалентної дози (H = K·D)</option>
+            <option value="bq">Одиниця активності джерела (1 розпад/с)</option>
+            <option value="tokamak">Установка магнітного утримання гарячої плазми</option>
+            <option value="mod">Речовина для зменшення швидкості нейтронів</option>
+            <option value="iso">Ядра з однаковим Z і різним N</option>
+          </select>
+        </div>
+        <div class="match-row">
+          <strong>4. Токамак</strong>
+          <select id="m4">
+            <option value="">— Оберіть —</option>
+            <option value="gy">Одиниця поглиненої дози (1 Дж/кг)</option>
+            <option value="sv">Одиниця еквівалентної дози (H = K·D)</option>
+            <option value="bq">Одиниця активності джерела (1 розпад/с)</option>
+            <option value="tokamak">Установка магнітного утримання гарячої плазми</option>
+            <option value="mod">Речовина для зменшення швидкості нейтронів</option>
+            <option value="iso">Ядра з однаковим Z і різним N</option>
+          </select>
+        </div>
+        <div class="match-row">
+          <strong>5. Сповільнювач</strong>
+          <select id="m5">
+            <option value="">— Оберіть —</option>
+            <option value="gy">Одиниця поглиненої дози (1 Дж/кг)</option>
+            <option value="sv">Одиниця еквівалентної дози (H = K·D)</option>
+            <option value="bq">Одиниця активності джерела (1 розпад/с)</option>
+            <option value="tokamak">Установка магнітного утримання гарячої плазми</option>
+            <option value="mod">Речовина для зменшення швидкості нейтронів</option>
+            <option value="iso">Ядра з однаковим Z і різним N</option>
+          </select>
+        </div>
+        <div class="match-row">
+          <strong>6. Ізотопи</strong>
+          <select id="m6">
+            <option value="">— Оберіть —</option>
+            <option value="gy">Одиниця поглиненої дози (1 Дж/кг)</option>
+            <option value="sv">Одиниця еквівалентної дози (H = K·D)</option>
+            <option value="bq">Одиниця активності джерела (1 розпад/с)</option>
+            <option value="tokamak">Установка магнітного утримання гарячої плазми</option>
+            <option value="mod">Речовина для зменшення швидкості нейтронів</option>
+            <option value="iso">Ядра з однаковим Z і різним N</option>
+          </select>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="checkMatch()">Перевірити відповідність</button>
+        <div class="feedback" id="matchFb"></div>
+      </div>
+
+      <!-- Вправа 2: 2 розрахункові задачі -->
+      <div class="grid-2" style="margin-bottom: 18px;">
+        <div class="card emerald">
+          <h3>Задача 1 (α-розпад)</h3>
+          <p>Ядро Урану <strong>²³⁸₉₂U</strong> зазнало одного α-розпаду. Чому дорівнює масове число <strong>A</strong> утвореного ядра?</p>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="p1Input" placeholder="Число A" />
+            <button class="btn btn-sm btn-emerald" onclick="checkTask(234, 'p1Input', 'p1Fb', 'Під час α-розпаду масове число зменшується на 4: A = 238 − 4 = 234.')">Ок</button>
+          </div>
+          <div class="feedback" id="p1Fb"></div>
+        </div>
+
+        <div class="card emerald">
+          <h3>Задача 2 (еквівалентна доза)</h3>
+          <p>Тіло масою <strong>2 кг</strong> поглинуло енергію α-випромінювання <strong>0,04 Дж</strong>. Обчисліть еквівалентну дозу <strong>H</strong> (у <strong>Зв</strong>), якщо <em>K</em> = 20.</p>
+          <div style="display:flex; gap:8px;">
+            <input type="number" step="0.01" id="p2Input" placeholder="Зв (наприклад 0.4)" />
+            <button class="btn btn-sm btn-emerald" onclick="checkTask(0.4, 'p2Input', 'p2Fb', 'D = W/m = 0,04 / 2 = 0,02 Гр. Далі H = K·D = 20 · 0,02 = 0,4 Зв.')">Ок</button>
+          </div>
+          <div class="feedback" id="p2Fb"></div>
+        </div>
+      </div>
+
+      <!-- Вправа 3: Правда / Неправда -->
+      <div class="card amber">
+        <h3>Вправа 3. Правда чи Неправда?</h3>
+        <div style="margin-bottom:10px;">
+          <p style="margin:0 0 6px;"><strong>1.</strong> Під час β-розпаду масове число ядра не змінюється, а зарядове збільшується на 1.</p>
+          <button class="tf-btn" onclick="setTF(0, true, this)">Правда</button>
+          <button class="tf-btn" onclick="setTF(0, false, this)">Неправда</button>
+          <div class="feedback" id="tf-fb-0"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <p style="margin:0 0 6px;"><strong>2.</strong> Найбільшу іонізуючу (і найменшу проникаючу) здатність має γ-випромінювання.</p>
+          <button class="tf-btn" onclick="setTF(1, true, this)">Правда</button>
+          <button class="tf-btn" onclick="setTF(1, false, this)">Неправда</button>
+          <div class="feedback" id="tf-fb-1"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <p style="margin:0 0 6px;"><strong>3.</strong> Для стабільної роботи ядерного реактора потрібно підтримувати коефіцієнт розмноження нейтронів k = 1.</p>
+          <button class="tf-btn" onclick="setTF(2, true, this)">Правда</button>
+          <button class="tf-btn" onclick="setTF(2, false, this)">Неправда</button>
+          <div class="feedback" id="tf-fb-2"></div>
+        </div>
+        <div>
+          <p style="margin:0 0 6px;"><strong>4.</strong> У ядрі Сонця енергія виробляється завдяки поділу важких ядер Урану-235.</p>
+          <button class="tf-btn" onclick="setTF(3, true, this)">Правда</button>
+          <button class="tf-btn" onclick="setTF(3, false, this)">Неправда</button>
+          <div class="feedback" id="tf-fb-3"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-outline" onclick="goToStage(3)">← Назад</button>
+        <button class="btn btn-primary" onclick="completeAndGo(5)">Перейти до підсумкового тесту →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 5: Підсумковий контрольний тест з антисписуванням (12 хв) -->
+    <section class="stage protected-zone" id="stage-5">
+      <div class="stage-header">
+        <h2>Етап 5. Підсумковий контрольний тест</h2>
+        <span class="time-pill">Орієнтовно 12 хв</span>
+      </div>
+
+      <div id="quizIntro" class="card purple" style="text-align: center; padding: 26px;">
+        <h3>🛡 Підсумковий контроль знань (10 питань)</h3>
+        <p style="max-width: 620px; margin: 10px auto 18px;">
+          Тест охоплює всі 4 теми розділу. Після старту увімкнеться <strong>локальний таймер 12:00</strong> і детектор втрати фокусу. Копіювання й права кнопка миші заблоковані. Після <strong>3-го порушення</strong> тест буде автоматично здано.
+        </p>
+        <button class="btn btn-primary" onclick="startQuiz()">🚀 Почати тест (10 питань)</button>
+      </div>
+
+      <div id="quizActiveArea" style="display:none;">
+        <div class="quiz-timer-banner">
+          <strong>⏳ Таймер тесту: <span id="quizTimerText" style="color:var(--danger); font-family:monospace; font-size:1.15rem;">12:00</span></strong>
+          <span style="font-size:0.88rem; color:var(--muted);">Питання та варіанти перемішано</span>
+        </div>
+        <div id="quizQuestionsContainer"></div>
+        <div style="text-align:center; margin-top:16px;">
+          <button class="btn btn-emerald" onclick="finishQuiz(false)">✅ Завершити та здати тест</button>
+        </div>
+      </div>
+
+      <div id="quizResultsArea" style="display:none;"></div>
+
+      <div class="stage-footer">
+        <button class="btn btn-outline" onclick="goToStage(4)">← Назад</button>
+        <button class="btn btn-primary" id="toStage6Btn" onclick="completeAndGo(6)" disabled>Перейти до рефлексії →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 6: Рефлексія та готовність до контрольної (4 хв) -->
+    <section class="stage" id="stage-6">
+      <div class="stage-header">
+        <h2>Етап 6. Рефлексія та готовність до контрольної</h2>
+        <span class="time-pill">Орієнтовно 4 хв</span>
+      </div>
+
+      <div class="card emerald" style="margin-bottom: 18px; text-align:center;">
+        <h3 style="margin-bottom:6px;">🏆 Підсумки уроку</h3>
+        <p style="font-size:1.12rem; margin:4px 0;">Оцінка за підсумковий тест: <strong id="finalScoreSummary">0 / 12 балів</strong></p>
+        <p style="font-size:0.9rem; color:var(--muted); margin:0;">
+          Пройдено етапів: <strong>6 / 6</strong> • Порушення антисписування: <strong id="finalViolationsSummary">0 / 3</strong>
+        </p>
+        <button class="btn btn-sm btn-outline" style="margin-top:10px;" onclick="goToStage(5)">↩ Переглянути результати тесту</button>
+      </div>
+
+      <h3>Інтерактивна шкала впевненості по 4 темах розділу</h3>
+      <div class="conf-row">
+        <strong>1. Будова атома та ядра</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="conf-btn" onclick="selectConf(this)">Готовий</button>
+          <button class="conf-btn" onclick="selectConf(this)">Повторити</button>
+        </div>
+      </div>
+      <div class="conf-row">
+        <strong>2. Радіоактивність та розпади (α, β, γ)</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="conf-btn" onclick="selectConf(this)">Готовий</button>
+          <button class="conf-btn" onclick="selectConf(this)">Повторити</button>
+        </div>
+      </div>
+      <div class="conf-row">
+        <strong>3. Дозиметрія та радіаційний захист</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="conf-btn" onclick="selectConf(this)">Готовий</button>
+          <button class="conf-btn" onclick="selectConf(this)">Повторити</button>
+        </div>
+      </div>
+      <div class="conf-row">
+        <strong>4. Поділ ядер, реактор і термоядерний синтез</strong>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="conf-btn" onclick="selectConf(this)">Готовий</button>
+          <button class="conf-btn" onclick="selectConf(this)">Повторити</button>
+        </div>
+      </div>
+
+      <div class="card blue" style="margin-top: 18px;">
+        <h3>📚 Домашнє завдання (В. Г. Бар’яхтар, 9 клас)</h3>
+        <ul style="margin: 6px 0 0; padding-left: 20px;">
+          <li>Повторити теми, зазначені в рекомендації після тесту.</li>
+          <li>Виконати завдання для самоперевірки наприкінці розділу «Фізика атома та атомного ядра» у підручнику.</li>
+        </ul>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-outline" onclick="goToStage(5)">← Назад</button>
+        <span style="color:var(--emerald); font-weight:700;">Урок завершено! Успіхів на контрольній роботі!</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальне вікно антисписування -->
+  <div class="modal-backdrop" id="violationModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="font-size:2.4rem;">🚨</div>
+      <h3 id="modalTitle" style="color:var(--danger); margin:8px 0;">Порушення!</h3>
+      <p id="modalText" style="margin:0 0 18px; color:var(--muted);"></p>
+      <button class="btn btn-danger" onclick="document.getElementById('violationModal').classList.remove('open')">Повернутися до тесту</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Копіювання в цьому блоці заборонено!</div>
+
+  <script>
+    /* ==========================
+       СТАН ТА НАВІГАЦІЯ
+    ========================== */
+    let currentStage = 1;
+    let maxUnlockedStage = 1;
+
+    let mainSeconds = 45 * 60;
+    let mainTimerId = null;
+    let mainTimerRunning = false;
+
+    let quizSeconds = 12 * 60;
+    let quizTimerId = null;
+    let quizActive = false;
+    let quizFinished = false;
+
+    let violations = 0;
+    const MAX_VIOLATIONS = 3;
+    let finalScore12 = 0;
+
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function updateStepButtons() {
+      document.querySelectorAll('.step-btn').forEach(btn => {
+        const s = Number(btn.dataset.step);
+        btn.classList.toggle('unlocked', s <= maxUnlockedStage);
+        btn.classList.toggle('active', s === currentStage);
+        btn.classList.toggle('done', s < maxUnlockedStage && s !== currentStage);
+      });
+    }
+
+    function goToStage(s) {
+      if (s > maxUnlockedStage) return;
+      currentStage = s;
+      document.querySelectorAll('.stage').forEach(el => el.classList.remove('active'));
+      document.getElementById(`stage-${s}`).classList.add('active');
+      updateStepButtons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (s === 3) resizeRxCanvas();
+      if (s === 6) {
+        document.getElementById('finalScoreSummary').textContent = `${finalScore12} / 12 балів`;
+        document.getElementById('finalViolationsSummary').textContent = `${violations} / ${MAX_VIOLATIONS}`;
+      }
+    }
+
+    function completeAndGo(nextStage) {
+      maxUnlockedStage = Math.max(maxUnlockedStage, nextStage);
+      goToStage(nextStage);
+    }
+
+    /* ==========================
+       ГОЛОВНИЙ ТАЙМЕР (45:00)
+    ========================== */
+    function toggleMainTimer() {
+      const btn = document.getElementById('mainTimerBtn');
+      const pill = document.getElementById('mainTimerPill');
+      if (mainTimerRunning) {
+        clearInterval(mainTimerId);
+        mainTimerRunning = false;
+        btn.textContent = 'Старт';
+      } else {
+        mainTimerRunning = true;
+        btn.textContent = 'Пауза';
+        mainTimerId = setInterval(() => {
+          if (mainSeconds > 0) {
+            mainSeconds--;
+            document.getElementById('mainTimerText').textContent = formatMMSS(mainSeconds);
+            pill.classList.remove('timer-ok', 'timer-warn', 'timer-danger');
+            if (mainSeconds < 180) pill.classList.add('timer-danger');
+            else if (mainSeconds < 600) pill.classList.add('timer-warn');
+            else pill.classList.add('timer-ok');
+          } else {
+            clearInterval(mainTimerId);
+            mainTimerRunning = false;
+            btn.textContent = 'Час вийшов';
+            if (quizActive && !quizFinished) finishQuiz(true, 'Головний таймер уроку (45:00) завершився.');
+          }
+        }, 1000);
+      }
+    }
+
+    /* ==========================
+       АНТИСПИСУВАННЯ (активне під час Етапу 5)
+    ========================== */
+    document.querySelectorAll('.protected-zone').forEach(zone => {
+      ['copy', 'cut', 'contextmenu'].forEach(evt => {
+        zone.addEventListener(evt, e => {
+          e.preventDefault();
+          showToast('Копіювання та контекстне меню заблоковано!');
+        });
+      });
+    });
+
+    function recordViolation(reason) {
+      if (!quizActive || quizFinished) return;
+      violations = Math.min(MAX_VIOLATIONS, violations + 1);
+      document.getElementById('violationCount').textContent = violations;
+
+      const pill = document.getElementById('violationPill');
+      pill.classList.remove('v-warn', 'v-danger');
+      pill.classList.add(violations >= 2 ? 'v-danger' : 'v-warn');
+
+      const title = document.getElementById('modalTitle');
+      const text = document.getElementById('modalText');
+      if (violations < MAX_VIOLATIONS) {
+        title.textContent = `Увага! Порушення ${violations}/${MAX_VIOLATIONS}`;
+        text.textContent = `${reason} Після 3-го порушення тест буде автоматично здано.`;
+        document.getElementById('violationModal').classList.add('open');
+      } else {
+        title.textContent = 'Ліміт порушень вичерпано (3/3)!';
+        text.textContent = 'Тест автоматично здано та заблоковано.';
+        document.getElementById('violationModal').classList.add('open');
+        finishQuiz(true, 'Автоматична здача через 3 порушення антисписування.');
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && quizActive && !quizFinished) recordViolation('Зафіксовано перемикання вкладки.');
+    });
+    window.addEventListener('blur', () => {
+      if (quizActive && !quizFinished) recordViolation('Вікно уроку втратило фокус.');
+    });
+
+    /* ==========================
+       ЕТАП 1: БЛІЦ
+    ========================== */
+    function checkBlitz() {
+      const a1 = document.getElementById('b1').value === 'pn';
+      const a2 = document.getElementById('b2').value === 'bq';
+      const a3 = document.getElementById('b3').value === 'gamma';
+      const setFb = (id, ok, msg) => {
+        const el = document.getElementById(id);
+        el.className = `feedback ${ok ? 'ok' : 'err'}`;
+        el.textContent = msg;
+      };
+      setFb('b1-fb', a1, a1 ? 'Правильно!' : 'Ядро складається з протонів і нейтронів.');
+      setFb('b2-fb', a2, a2 ? 'Правильно!' : 'Одиниця активності в СІ — бекерель (Бк).');
+      setFb('b3-fb', a3, a3 ? 'Правильно!' : 'Найбільша проникаюча здатність у γ-випромінювання.');
+      document.getElementById('toStage2Btn').disabled = !(a1 && a2 && a3);
+    }
+
+    /* ==========================
+       ЕТАП 3: СИМУЛЯТОРИ
+    ========================== */
+    function switchSimTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+      if (tabId === 'sim-reactions') resizeRxCanvas();
+    }
+
+    const reactions = {
+      alpha: { eq: '²²⁶₈₈Ra → ²²²₈₆Rn + ⁴₂He', A: 226, Z: 88, labelL: 'Ra-226', out: [{ l: 'Rn-222', c: '#1e3a8a', r: 22 }, { l: '⁴He', c: '#f59e0b', r: 12 }] },
+      beta: { eq: '¹³¹₅₃I → ¹³¹₅₄Xe + ⁰₋₁e', A: 131, Z: 53, labelL: 'I-131', out: [{ l: 'Xe-131', c: '#7c3aed', r: 21 }, { l: 'e⁻', c: '#fde047', r: 7 }] },
+      fission: { eq: '²³⁵₉₂U + ¹₀n → ¹⁴⁴₅₆Ba + ⁸⁹₃₆Kr + 3·¹₀n', A: 236, Z: 92, labelL: 'U-235 + n', out: [{ l: 'Ba-144', c: '#1e3a8a', r: 18 }, { l: 'Kr-89', c: '#059669', r: 15 }, { l: 'n', c: '#fde047', r: 6 }, { l: 'n', c: '#fde047', r: 6 }, { l: 'n', c: '#fde047', r: 6 }] },
+      fusion: { eq: '²₁H + ³₁H → ⁴₂He + ¹₀n + 17,6 МеВ', A: 5, Z: 2, labelL: '²H + ³H', out: [{ l: '⁴He', c: '#059669', r: 16 }, { l: 'n', c: '#fde047', r: 8 }] }
+    };
+
+    const rxCanvas = document.getElementById('rxCanvas');
+    const rctx = rxCanvas.getContext('2d');
+    let rxProgress = 0;
+    let rxRunning = false;
+
+    function resizeRxCanvas() {
+      rxCanvas.width = rxCanvas.parentElement.clientWidth || 720;
+      rxCanvas.height = 260;
+      drawRxFrame();
+    }
+
+    function selectReaction() {
+      const r = reactions[document.getElementById('rxSelect').value];
+      document.getElementById('rxBanner').textContent = r.eq;
+      document.getElementById('balAText').textContent = `∑A(до) = ${r.A} = ∑A(після) = ${r.A}`;
+      document.getElementById('balZText').textContent = `∑Z(до) = ${r.Z} = ∑Z(після) = ${r.Z}`;
+      rxProgress = 0;
+      rxRunning = false;
+      drawRxFrame();
+    }
+
+    function launchReaction() {
+      rxProgress = 0;
+      rxRunning = true;
+      animateRx();
+    }
+
+    function animateRx() {
+      if (!rxRunning) return;
+      rxProgress += 0.02;
+      drawRxFrame();
+      if (rxProgress < 1) {
+        requestAnimationFrame(animateRx);
+      } else {
+        rxRunning = false;
+      }
+    }
+
+    function drawRxFrame() {
+      const w = rxCanvas.width, h = rxCanvas.height;
+      rctx.fillStyle = '#0b1026';
+      rctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2;
+      const r = reactions[document.getElementById('rxSelect').value];
+
+      if (rxProgress < 0.35) {
+        // Початкове ядро
+        rctx.beginPath();
+        rctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        rctx.fillStyle = '#3b82f6';
+        rctx.fill();
+        rctx.fillStyle = '#fff';
+        rctx.font = 'bold 12px Arial';
+        rctx.textAlign = 'center';
+        rctx.textBaseline = 'middle';
+        rctx.fillText(r.labelL, cx, cy);
+      } else {
+        // Спалах у момент перетворення
+        const flashT = Math.max(0, 1 - (rxProgress - 0.35) * 4);
+        if (flashT > 0) {
+          rctx.beginPath();
+          rctx.arc(cx, cy, 32 + (1 - flashT) * 35, 0, Math.PI * 2);
+          rctx.fillStyle = `rgba(245, 158, 11, ${flashT * 0.85})`;
+          rctx.fill();
+        }
+        // Розліт продуктів
+        const spread = (rxProgress - 0.35) / 0.65;
+        const n = r.out.length;
+        r.out.forEach((p, idx) => {
+          const ang = (Math.PI * 2 * idx) / n;
+          const dist = 25 + spread * Math.min(w * 0.32, 130);
+          const x = cx + Math.cos(ang) * dist;
+          const y = cy + Math.sin(ang) * dist * 0.72;
+          rctx.beginPath();
+          rctx.arc(x, y, p.r, 0, Math.PI * 2);
+          rctx.fillStyle = p.c;
+          rctx.fill();
+          rctx.fillStyle = p.c === '#fde047' ? '#0f172a' : '#fff';
+          rctx.font = 'bold 10px Arial';
+          rctx.textAlign = 'center';
+          rctx.textBaseline = 'middle';
+          rctx.fillText(p.l, x, y);
+        });
+      }
+    }
+
+    // Блок А: Екранування
+    function updateShieldSim() {
+      const rad = document.getElementById('radType').value;
+      const sh = document.getElementById('shieldType').value;
+      let dose = 120.0;
+      let msg = 'Промені проходять без перешкод!';
+      let color = '#dc2626';
+
+      if (sh === 'paper') {
+        if (rad === 'alpha') { dose = 0.2; msg = 'α-частинки повністю затримано папером!'; color = '#059669'; }
+        else { dose = 105.0; msg = 'Папір не зупиняє β і γ.'; }
+      } else if (sh === 'alu') {
+        if (rad === 'alpha' || rad === 'beta') { dose = 0.3; msg = 'α та β надійно затримано алюмінієм!'; color = '#059669'; }
+        else { dose = 65.0; msg = 'γ-промені частково послаблені.'; color = '#d97706'; }
+      } else if (sh === 'lead') {
+        if (rad === 'gamma') { dose = 2.5; msg = 'γ-промені сильно ослаблені свинцем!'; color = '#059669'; }
+        else { dose = 0.1; msg = 'Повне екранування!'; color = '#059669'; }
+      }
+
+      document.getElementById('dosimeterOut').textContent = `${dose.toFixed(1)} мкЗв/год`;
+      document.getElementById('dosimeterOut').style.color = color;
+      document.getElementById('shieldStatus').textContent = msg;
+      document.getElementById('shieldStatus').style.color = color;
+    }
+
+    // Блок Б: Реактор
+    function updateReactorSim() {
+      const pct = Number(document.getElementById('rodSlider').value);
+      const k = 0.6 + (pct / 100) * 0.8; // 50% -> 1.00
+      const pwr = Math.round(pct * 20);
+      document.getElementById('rodPctLabel').textContent = `${pct}% (${k < 0.96 ? 'загасання' : k > 1.04 ? 'перегрів!' : 'баланс'})`;
+      document.getElementById('kValOut').textContent = k.toFixed(2);
+      document.getElementById('kValOut').style.color = k < 0.96 ? '#1e3a8a' : k > 1.04 ? '#dc2626' : '#059669';
+      document.getElementById('pwrOut').textContent = `${pwr} МВт`;
+    }
+
+    /* ==========================
+       ЕТАП 4: ВПРАВИ
+    ========================== */
+    function checkMatch() {
+      const ok =
+        document.getElementById('m1').value === 'gy' &&
+        document.getElementById('m2').value === 'sv' &&
+        document.getElementById('m3').value === 'bq' &&
+        document.getElementById('m4').value === 'tokamak' &&
+        document.getElementById('m5').value === 'mod' &&
+        document.getElementById('m6').value === 'iso';
+      const fb = document.getElementById('matchFb');
+      fb.className = `feedback ${ok ? 'ok' : 'err'}`;
+      fb.textContent = ok ? 'Усі 6 відповідностей правильні!' : 'Перевірте означення в конспекті на Етапі 2.';
+    }
+
+    function checkTask(expected, inputId, fbId, explanation) {
+      const val = parseFloat(document.getElementById(inputId).value);
+      const fb = document.getElementById(fbId);
+      if (Math.abs(val - expected) < 0.01) {
+        fb.className = 'feedback ok';
+        fb.textContent = `Правильно! ${explanation}`;
+      } else {
+        fb.className = 'feedback err';
+        fb.textContent = `Помилка. Покроковий розв’язок: ${explanation}`;
+      }
+    }
+
+    const tfCorrect = [true, false, true, false];
+    const tfExplain = [
+      'Так: при β-розпаді A не змінюється, Z збільшується на 1.',
+      'Ні: γ-випромінювання має найбільшу проникаючу і найменшу іонізуючу здатність.',
+      'Так: за k = 1 ланцюгова реакція є стабільною та керованою.',
+      'Ні: у ядрі Сонця відбувається термоядерний синтез Гідрогену в Гелій.'
+    ];
+
+    function setTF(idx, val, btn) {
+      btn.parentElement.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      const fb = document.getElementById(`tf-fb-${idx}`);
+      const ok = val === tfCorrect[idx];
+      fb.className = `feedback ${ok ? 'ok' : 'err'}`;
+      fb.textContent = ok ? `Правильно! ${tfExplain[idx]}` : `Неправильно. ${tfExplain[idx]}`;
+    }
+
+    /* ==========================
+       ЕТАП 5: ПІДСУМКОВИЙ ТЕСТ (10 ПИТАНЬ)
+    ========================== */
+    const rawQuestions = [
+      { topic: 'Будова ядра', q: 'Скільки нейтронів міститься в ядрі Урану ²³⁵₉₂U?', opts: ['143', '92', '235', '327'], c: 0, exp: 'N = A − Z = 235 − 92 = 143.' },
+      { topic: 'Будова ядра', q: 'Чим відрізняються ізотопи одного хімічного елемента?', opts: ['Кількістю нейтронів N', 'Кількістю протонів Z', 'Зарядом ядра', 'Кількістю електронів'], c: 0, exp: 'У ізотопів однакове Z, але різне N (і A).' },
+      { topic: 'Радіоактивність', q: 'Що являє собою α-випромінювання?', opts: ['Потік ядер Гелію ⁴₂He', 'Потік електронів', 'Електромагнітні хвилі', 'Потік нейтронів'], c: 0, exp: 'α-частинка — це ядро атома Гелію ⁴₂He.' },
+      { topic: 'Радіоактивність', q: 'Який елемент утвориться після β-розпаду ядра ¹⁴₆C?', opts: ['¹⁴₇N', '¹⁰₄Be', '¹⁴₅B', '¹⁵₇N'], c: 0, exp: 'β-розпад: A = 14, Z = 6 + 1 = 7 (Нітроген).' },
+      { topic: 'Радіоактивність', q: 'Активність джерела 100 Бк означає, що за 1 секунду відбувається:', opts: ['100 розпадів', '100 Дж енергії', '100 Гр дози', '100 нейтронів'], c: 0, exp: '1 Бк = 1 розпад/с.' },
+      { topic: 'Дозиметрія', q: 'Яка одиниця вимірювання поглиненої дози в СІ?', opts: ['Грей (Гр)', 'Зіверт (Зв)', 'Бекерель (Бк)', 'Ват (Вт)'], c: 0, exp: 'D = W / m, 1 Гр = 1 Дж/кг.' },
+      { topic: 'Дозиметрія', q: 'Який коефіцієнт якості K для α-випромінювання?', opts: ['20', '1', '10', '5'], c: 0, exp: 'K_α = 20, K_β = K_γ = 1.' },
+      { topic: 'Реактор і синтез', q: 'За якого значення коефіцієнта k реактор працює стаціонарно?', opts: ['k = 1', 'k < 1', 'k > 1', 'k = 0'], c: 0, exp: 'Для стабільної роботи АЕС підтримують k = 1.' },
+      { topic: 'Реактор і синтез', q: 'Яка реакція є термоядерною?', opts: ['²₁H + ³₁H → ⁴₂He + ¹₀n', '²³⁵₉₂U + ¹₀n → осколки', '²²⁶₈₈Ra → ²²²₈₆Rn + ⁴₂He', '¹³¹₅₃I → ¹³¹₅₄Xe + ⁰₋₁e'], c: 0, exp: 'Термоядерна реакція — злиття легких ядер.' },
+      { topic: 'Реактор і синтез', q: 'Який тип реакторів переважно працює на АЕС України?', opts: ['ВВЕР-1000', 'Токамак', 'Сонячний колектор', 'Термохімічний'], c: 0, exp: 'В Україні діють переважно водо-водяні реактори ВВЕР-1000.' }
+    ];
+
+    let activeQuiz = [];
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz() {
+      quizActive = true;
+      quizFinished = false;
+      document.getElementById('quizIntro').style.display = 'none';
+      document.getElementById('quizActiveArea').style.display = 'block';
+
+      activeQuiz = shuffle(rawQuestions).map(item => {
+        const correctText = item.opts[item.c];
+        const sOpts = shuffle(item.opts);
+        return { topic: item.topic, q: item.q, opts: sOpts, cIdx: sOpts.indexOf(correctText), exp: item.exp };
+      });
+
+      document.getElementById('quizQuestionsContainer').innerHTML = activeQuiz.map((item, i) => `
+        <div class="quiz-question">
+          <h4>${i + 1}. ${item.q} <small style="color:var(--muted); font-weight:600;">(${item.topic})</small></h4>
+          ${item.opts.map((opt, oi) => `
+            <label class="option-label">
+              <input type="radio" name="qq_${i}" value="${oi}" />
+              <span>${opt}</span>
+            </label>
+          `).join('')}
+        </div>
+      `).join('');
+
+      quizSeconds = 12 * 60;
+      document.getElementById('quizTimerText').textContent = formatMMSS(quizSeconds);
+      quizTimerId = setInterval(() => {
+        if (quizSeconds > 0) {
+          quizSeconds--;
+          document.getElementById('quizTimerText').textContent = formatMMSS(quizSeconds);
+        } else {
+          finishQuiz(true, 'Локальний таймер тесту (12:00) завершився.');
+        }
+      }, 1000);
+    }
+
+    function finishQuiz(auto = false, reason = '') {
+      if (quizFinished) return;
+      quizFinished = true;
+      quizActive = false;
+      clearInterval(quizTimerId);
+
+      let correct = 0;
+      const weakTopics = {};
+
+      const reviewHtml = activeQuiz.map((item, i) => {
+        const sel = document.querySelector(`input[name="qq_${i}"]:checked`);
+        const ans = sel ? Number(sel.value) : -1;
+        const ok = ans === item.cIdx;
+        if (ok) correct++;
+        else weakTopics[item.topic] = (weakTopics[item.topic] || 0) + 1;
+        return `
+          <div class="review-item ${ok ? 'ok' : 'err'}">
+            <strong>${i + 1}. ${item.q}</strong><br/>
+            <span>${ok ? '✅ Правильно!' : `❌ Правильна відповідь: <strong>${item.opts[item.cIdx]}</strong>`}</span><br/>
+            <small style="color:var(--muted);">${item.exp}</small>
+          </div>
+        `;
+      }).join('');
+
+      finalScore12 = Math.round((correct / activeQuiz.length) * 12);
+      const weakList = Object.keys(weakTopics);
+      const rec = weakList.length
+        ? `Рекомендуємо повторити: <strong>${weakList.join(', ')}</strong>.`
+        : 'Відмінно! Прогалин у темах розділу не виявлено.';
+
+      document.getElementById('quizActiveArea').style.display = 'none';
+      const res = document.getElementById('quizResultsArea');
+      res.style.display = 'block';
+      res.innerHTML = `
+        <div class="card blue" style="margin-bottom:16px;">
+          <h3>Результати підсумкового тесту</h3>
+          ${auto ? `<p style="color:var(--danger); font-weight:700;">${reason}</p>` : ''}
+          <p style="font-size:1.15rem; margin:6px 0;">
+            Оцінка: <strong>${finalScore12} / 12 балів</strong> (${correct} із ${activeQuiz.length})
+          </p>
+          <p style="margin:4px 0;">${rec}</p>
+          <p style="margin:0; color:var(--muted);">
+            Порушення антисписування: <strong>${violations} / ${MAX_VIOLATIONS}</strong>
+          </p>
+        </div>
+        ${reviewHtml}
+      `;
+      document.getElementById('toStage6Btn').disabled = false;
+    }
+
+    /* ==========================
+       ЕТАП 6: РЕФЛЕКСІЯ
+    ========================== */
+    function selectConf(btn) {
+      btn.parentElement.querySelectorAll('.conf-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    // Ініціалізація
+    resizeRxCanvas();
+    updateShieldSim();
+    updateReactorSim();
+  </script>
+</body>
+</html>
